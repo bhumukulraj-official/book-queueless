@@ -23,8 +23,8 @@ Token + live counter + SMS (for passport office, salon).
 - **F4:** Send one opt-in SMS template where approved.
 
 ## Budget the request would carry
-- Proposed: ₹7,000
-- Same amount in paise for `POST /requests`: 700000
+- Proposed: ₹26,500
+- Same amount in paise for `POST /requests`: 2650000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

@@ -1,6 +1,6 @@
 # QueueLess - Government Office Token
 
-- Provisional development budget: **₹7,000** (micro-tool pilot); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹26,500** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: Service Center Franchise. This describes a target persona, not a verified customer.
 - Original concept: Token + live counter + SMS (for passport office, salon).
 - This pack narrows the original promise to an affordable pilot. Original stack suggestions are not mandatory architecture decisions.

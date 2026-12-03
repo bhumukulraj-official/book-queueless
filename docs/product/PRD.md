@@ -1,6 +1,6 @@
 # Product requirements — QueueLess
 
-Status: approved for build. Budget envelope: ₹7,000.
+Status: approved for build. Budget envelope: ₹26,500.
 
 ## Business problem
 Govt offices still use paper tokens. The original business claims are supplied assumptions, not independently validated market statistics.
