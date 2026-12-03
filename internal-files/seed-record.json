@@ -1,0 +1,129 @@
+{
+  "repoName": "book-queueless",
+  "lane": "book",
+  "productName": "QueueLess",
+  "displayTitle": "QueueLess - Government Office Token",
+  "sourceFolder": "nestlancer-documentation/projects/47-queueless",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "QueueLess - Government Office Token",
+    "description": "Govt offices still use paper tokens. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Token + live counter + SMS (for passport office, salon).",
+    "intendedBuyer": "Service Center Franchise",
+    "clientAccount": null,
+    "category": "webDevelopment",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 7000,
+      "proposedPaise": 700000,
+      "minPaise": 700000,
+      "maxPaise": 700000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Issue numbered tokens for one service center.",
+      "F2: Operate call/skip/complete actions.",
+      "F3: Display anonymous current token live.",
+      "F4: Send one opt-in SMS template where approved."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 7000,
+    "totalPaise": 700000,
+    "pilotLabel": "micro-tool pilot",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 1400,
+        "unitPricePaise": 140000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 3850,
+        "unitPricePaise": 385000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 1050,
+        "unitPricePaise": 105000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 700,
+        "unitPricePaise": 70000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 3500,
+        "paise": 350000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 3500,
+        "paise": 350000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Government system integration, kiosks/hardware, guaranteed wait times, multiple sites. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed QueueLess pilot for Service Center Franchise",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "SMS sender/template registration may be required.",
+      "Public display must not show phone numbers.",
+      "Government use needs authorization."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
