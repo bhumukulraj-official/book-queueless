@@ -28,8 +28,13 @@ Quote line items on the studio API use rupees.
 Government system integration, kiosks/hardware, guaranteed wait times, multiple sites. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| QL-01 token prefix/reset/sequence/duplicate/recall | Client center manager | Open — blocker | M1; blocks tokens |
+| QL-02 SMS sender/template registration/provider/trigger/retry/webhook | Client center manager + provider | Open — blocker | M1; blocks SMS |
+| QL-03 public display fields/reconnect/stale/branding | Client center manager | Open — blocker | M1; blocks display |
+| QL-04 government/site authorization/visitor consent/retention | Client center manager | Open — blocker | M1; blocks token/SMS privacy |
+| QL-05 counter permissions/concurrency/serving/skip/complete | Client center manager | Open — blocker | M1; blocks counters |
+| QL-06 queue/contact fixtures, acceptance signatory and provider test mode | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| QL-07 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

@@ -1,40 +1,48 @@
 # Architecture — QueueLess
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹26,500 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹26,500 envelope realistic. The list originally suggests: `Next.js, Node.js, SMS Gateway, Supabase`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → token, counter, display → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with a bounded SMS worker.** Modules: counter identity/queue configuration → token issue → counter operations/version guard → anonymous display projection → consent/SMS trigger/provider status → audit. Every mutation passes server-side validation and center-scope authorization. No government/site integration, payment or appointment module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: counter token/queue action → PostgreSQL transaction/queue event → display projection → approved SMS trigger → provider status. Display updates use the simplest maintained polling/SSE mechanism approved in QL-03. Provider failure leaves retryable SMS state and never false success.
 
-## Conceptual data model
-- `Queue(locationId,date)`
-- `Token(queueId,number,phone,status)`
-- `Counter(queueId,currentTokenId)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Queue(id,businessId,name,status,tokenPrefix,sequenceRule,openHours)` — Counter read/write; Worker read; Public read approved status only.
+- `Token(id,queueId,businessDate,tokenNumber,status,contactRef,consent,issuedAt,version)` — Counter read/create/operate; Worker read eligible; Public read token number/status only through projection.
+- `QueueEvent(id,tokenId,actor,action,fromState,toState,reason,createdAt)` — Counter read; service append.
+- `SmsNotification(id,tokenId,trigger,templateVersion,idempotencyKey,providerReference,status,sanitizedError,nextAttemptAt)` — Counter read/retry; Worker create/update; Visitor receives own message only.
+- `ProviderEvent(id,businessId,providerEventId,payloadHash,processedAt)` — Worker create; unique provider event ID.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Counter read; service append. Redact contacts/provider secrets.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Unique center + business date + token number and SMS idempotency key. Contact data is not part of the public projection. Exact constraints/retention are implemented after QL-01 to QL-06 close.
 
 ## State flow and invariants
-`waiting → called → serving → completed;waiting → skipped → recalled`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+`waiting → called → serving → completed`; `waiting/called → skipped → waiting` only through approved recall.
+
+- Token issue creates `waiting`; daily sequence/reset follows QL-01.
+- Counter call: `waiting → called`; start: `called → serving`; complete: `serving → completed`.
+- Skip: `waiting/called → skipped`; approved recall returns `skipped → waiting` with the same token and audit, not a duplicate.
+- SMS state is separate from token state. The approved trigger creates one queued SMS; provider status updates SMS only.
+- Reconnect reads the current queue version. Duplicate issue/SMS requests use idempotency keys and cannot create duplicate tokens/messages.
+- Completed/skipped tokens are not callable without the approved recall path. Invalid transitions and stale versions are rejected.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-center scope. Every queue/token/SMS query checks business ownership; public routes expose only the server-built anonymous projection.
+- Use one maintained counter auth mechanism with secure sessions. Worker may send approved SMS but cannot operate the queue. Public cannot access contacts or controls.
+- Verify SMS delivery webhooks where available, validate consent/recipient/template and parameterize database access. Store provider credentials server-side and rotate at handover.
+- Record audit entries for issue, call, skip, recall, complete, SMS and denied attempts. Redact visitor contacts and message payloads from logs.
+- Use synthetic visitors/provider test mode until production approval. Agree retention/backup, consent and site authorization before live SMS.
 
 ## Product-specific safety / design decisions
-- SMS sender/template registration may be required.
-- Public display must not show phone numbers.
-- Government use needs authorization.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Public display never exposes visitor name, phone or service details.
+- SMS requires opt-in, registered sender/template and one trigger; opt-out is honored.
+- Provider failure never shows false success; no guaranteed service time is claimed.
+- Queue mutations use version guards and audit; duplicate requests cannot duplicate tokens/SMS.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.

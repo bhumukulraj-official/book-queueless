@@ -1,33 +1,36 @@
 # Testing and acceptance — QueueLess
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use a test center queue, synthetic visitors and SMS test mode. Every case needs fixture, environment, provider mode, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Issue numbered tokens for one service center | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | Operate call/skip/complete actions | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Display anonymous current token live | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Send one opt-in SMS template where approved | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `waiting → called → serving → completed;waiting → skipped → recalled` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one token cannot corrupt related counter records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- SMS sender/template registration may be required.
-- Public display must not show phone numbers.
-- Government use needs authorization.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| QL-F1-P / QL-F1-F | Token issue | **Pass:** the counter issues a unique token for the open queue/date with approved sequence and consent state. | **Fail:** closed queue, invalid contact or duplicate issue is rejected without an unintended token; visitor/public/worker cannot issue or read contacts. |
+| QL-F2-P / QL-F2-F | Counter operations | **Pass:** the counter calls, starts, skips/recalls and completes tokens with valid transitions and audit. | **Fail:** invalid transition or stale queue version leaves the prior state unchanged; visitor/public/worker cannot operate; concurrent counters cannot overwrite silently. |
+| QL-F3-P / QL-F3-F | Anonymous display | **Pass:** the display shows only approved token/status fields and reconnects to authoritative state. | **Fail:** no visitor identity/contact reaches the browser; connection loss shows reconnecting/stale state; public cannot access controls or another center. |
+| QL-F4-P / QL-F4-F | Opt-in SMS | **Pass:** an eligible consented token triggers one approved SMS and provider status is recorded. | **Fail:** no consent/opt-out, unregistered sender/template, invalid recipient or provider failure leaves failed/retryable state and no false success; public cannot send; duplicate requests do not duplicate SMS. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, prompt injection for AI paths, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## State, concurrency and provider checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including skip/recall, reconnect and completed-token handling.
+- Test token reset/sequence, concurrent counter actions, display reconnect and stale-data labelling.
+- Replay token issue/SMS requests and provider callbacks; confirm no duplicate token or SMS.
+- Verify public responses contain no visitor contact and SMS wording makes no guaranteed service-time claim.
+
+## Security and operational checks
+
+- Public display/browser payloads contain no visitor identity/contact; counter and worker permissions are enforced server-side.
+- Provider credentials and visitor contacts are absent from logs/public pages; consent, retention and site authorization are verified.
+- Staging smoke, backup restore and one representative token/counter/display/SMS verification are recorded before M3.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, privacy, queue-integrity or duplicate-SMS defect is accepted. The center manager approves F1–F4, token/SMS/public-field/counter rules and exclusions. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, provider mode, result, timestamp and reviewer |
+| Queue evidence | Token/sequence, action/transition, queue version and sanitized audit |
+| SMS evidence | Consent, sender/template, idempotency key, provider reference/status and retry |
+| Handover | Accepted limitations, retention owner and client signatory |
